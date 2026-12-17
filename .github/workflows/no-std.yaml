@@ -1,0 +1,39 @@
+name: no-std
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: no-std-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# The target has no std, so a dependency that turns std on fails the build.
+jobs:
+  no-std:
+    name: cargo check on a no_std target (${{ matrix.name }})
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: no features
+            features: --no-default-features
+          - name: all features
+            features: --all-features
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pinned toolchain
+        run: |
+          rustup toolchain install --profile minimal
+          rustup target add thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo check --target thumbv7em-none-eabihf ${{ matrix.features }} --locked

@@ -1,0 +1,51 @@
+name: Specification Conformance
+description: Report a place where the crate does not follow ISO 8601-1 or XSD 1.1 Part 2.
+labels: ["bug", "specification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The crate implements the durations of ISO 8601-1 and the duration datatypes of XSD 1.1 Part 2. The extensions of ISO 8601-2 and behaviour from other versions of either standard are feature requests.
+
+        If another library reads a duration differently, check the text of the standard first. The crate follows the standard, not other implementations.
+  - type: input
+    id: clause
+    attributes:
+      label: Clause
+      description: The standard and the clause the crate does not follow.
+      placeholder: "XSD 1.1 Part 2, 3.3.6.1"
+    validations:
+      required: true
+  - type: textarea
+    id: specification
+    attributes:
+      label: What the specification says
+      description: Quote the text that requires the behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What the crate does
+      description: The code, and the output or error that shows the difference.
+      render: rust
+    validations:
+      required: true
+  - type: textarea
+    id: dependency
+    attributes:
+      label: Dependency line
+      description: The `tempora` line from your `Cargo.toml`.
+      placeholder: 'tempora = "0.1.0"'
+      render: toml
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: This is about what the standard says, not about how another library behaves.
+          required: true
