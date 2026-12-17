@@ -1,0 +1,29 @@
+name: msrv
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: msrv-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  msrv:
+    name: cargo check on the msrv
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Must match `rust-version` in Cargo.toml.
+      - name: Install the msrv toolchain
+        run: rustup toolchain install 1.88.0 --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo +1.88.0 check --no-default-features --locked
+      - run: cargo +1.88.0 check --all-features --locked

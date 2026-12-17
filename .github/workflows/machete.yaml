@@ -1,0 +1,24 @@
+name: machete
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: machete-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  machete:
+    name: cargo machete
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bnjbvr/cargo-machete@v0.10.1
+        with:
+          args: --with-metadata
