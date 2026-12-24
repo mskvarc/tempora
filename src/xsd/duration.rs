@@ -22,6 +22,10 @@ use core::{str::FromStr, time};
 /// `P1Y` equals `P12M` and `P1D` equals `PT24H`. The order is partial, because `P1M` is longer than `P30D` in some
 /// months and shorter in others.
 ///
+/// `P400Y` and `P146097D` always have the same length, but `==` is `false` and `partial_cmp` gives `None` for them. The
+/// definition of the order in XSD 1.1 Part 2 3.3.6.1 would make them equal, but the same section says that two
+/// durations are equal if and only if they are identical.
+///
 /// ```
 /// use tempora::xsd::Duration;
 ///
@@ -33,6 +37,9 @@ use core::{str::FromStr, time};
 /// assert_eq!(duration.to_string(), "P1Y2M1DT12H");
 /// assert_eq!("-P0D".parse::<Duration>()?, Duration::ZERO);
 /// assert!(duration > "P1Y2M".parse()?);
+///
+/// let years: Duration = "P400Y".parse()?;
+/// assert_eq!(years.partial_cmp(&"P146097D".parse()?), None);
 /// # Ok::<(), tempora::xsd::ParseError>(())
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

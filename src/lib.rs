@@ -66,7 +66,8 @@
 //!
 //! An XSD value has whole months and exact seconds, which share one sign. A year adds 12 months and a day adds 86,400
 //! seconds, so `P1D` equals `PT24H`, but `P1M` does not equal `P30D`. [`xsd::Duration`] has XSD's partial order, which
-//! compares the instants reached from four reference dates, so `P1M` and `P30D` are incomparable.
+//! compares the instants reached from four reference dates, so `P1M` and `P30D` are incomparable. So are `P400Y` and
+//! `P146097D`, which reach the same instants without being equal.
 //! [`DayTimeDuration`](xsd::DayTimeDuration) and [`YearMonthDuration`](xsd::YearMonthDuration) are totally ordered.
 //! Values convert between [`iso`] and [`xsd`] where the target can hold them.
 //!

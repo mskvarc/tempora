@@ -10,6 +10,11 @@
 //! seconds, so `P1Y` equals `P12M` and `P1D` equals `PT24H`, but `P1M` does not equal `P30D`. A `duration` is partially
 //! ordered, and the derived datatypes are totally ordered.
 //!
+//! Durations with different months or seconds are never equal, even where they reach the same instants from all four
+//! reference dates of 3.3.6.1. `P400Y` and `P146097D` do, and `partial_cmp` gives `None` for them. The definition of the
+//! order in 3.3.6.1 would make such a pair equal, but the same section says that two durations are equal if and only if
+//! they are identical, and the crate follows that sentence.
+//!
 //! ```
 //! use tempora::xsd::Duration;
 //!
@@ -18,6 +23,16 @@
 //! assert_eq!("P1Y".parse::<Duration>()?, "P12M".parse::<Duration>()?);
 //! assert_eq!(
 //!     "P1M".parse::<Duration>()?.partial_cmp(&"P30D".parse()?),
+//!     None
+//! );
+//! assert_ne!(
+//!     "P400Y".parse::<Duration>()?,
+//!     "P146097D".parse::<Duration>()?
+//! );
+//! assert_eq!(
+//!     "P400Y"
+//!         .parse::<Duration>()?
+//!         .partial_cmp(&"P146097D".parse()?),
 //!     None
 //! );
 //! # Ok::<(), tempora::xsd::ParseError>(())
