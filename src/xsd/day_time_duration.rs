@@ -47,7 +47,7 @@ impl DayTimeDuration {
     /// ```
     /// use tempora::{Sign, Unit, lexical::Token, xsd::DayTimeDuration};
     ///
-    /// let lexical = DayTimeDuration::parse_lexical("-P1DT.5S")?;
+    /// let lexical = DayTimeDuration::parse_lexical("-P1DT0.5S")?;
     /// assert_eq!(lexical.sign(), Sign::Negative);
     ///
     /// let error = DayTimeDuration::parse_lexical("P1Y").unwrap_err();

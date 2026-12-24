@@ -67,7 +67,7 @@ fn iso_pattern() -> String {
 #[test]
 fn profile_matches_its_expression() {
     let inputs: Vec<String> = iso_inputs().into_iter().chain(fragments()).collect();
-    assert_language(accepts, &iso_pattern(), &inputs);
+    assert_language(accepts, &[&iso_pattern()], &inputs);
 }
 
 #[test]

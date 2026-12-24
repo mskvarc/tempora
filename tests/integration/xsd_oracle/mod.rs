@@ -1,4 +1,3 @@
-mod differential;
 mod draft_tsai;
 mod language;
 mod order;
@@ -7,17 +6,15 @@ mod round_trip;
 use crate::support::{fragments, structured};
 use tempora::{lexical::SyntaxError, xsd};
 
-const SECOND: &str = r"([0-9]+(\.[0-9]*)?|\.[0-9]+)S";
+// The three expressions of XSD 1.1 Part 2 3.3.6.2. The first is printed there with `[0-9]+Y?` where it means the group
+// `([0-9]+Y)?`, as the single expression after them shows.
+const FIELDS_IN_ORDER: &str = r"-?P([0-9]+Y)?([0-9]+M)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\.[0-9]+)?S)?)?";
+const ANY_FIELD: &str = ".*[YMDHS].*";
+const TIME_DESIGNATOR_NOT_LAST: &str = ".*[^T]";
 
-fn time() -> String {
-    format!("T([0-9]+H([0-9]+M)?({SECOND})?|[0-9]+M({SECOND})?|{SECOND})")
-}
-
-fn day_time() -> String {
-    format!("([0-9]+D({time})?|{time})", time = time())
-}
-
-const YEAR_MONTH: &str = "([0-9]+Y([0-9]+M)?|[0-9]+M)";
+// The expressions that 3.4.26.1 and 3.4.27.1 restrict them with.
+const YEARS_AND_MONTHS_ONLY: &str = "[^DT]*";
+const DAYS_AND_TIME_ONLY: &str = "[^YM]*[DT].*";
 
 const SIGNS: &[&str] = &["", "-", "+"];
 const DESIGNATORS: &[&str] = &["P", "p", ""];
@@ -51,11 +48,11 @@ impl Datatype {
         self.parse(text).is_ok()
     }
 
-    fn pattern(self) -> String {
+    const fn patterns(self) -> &'static [&'static str] {
         match self {
-            Datatype::Duration => format!("-?P({YEAR_MONTH}({day_time})?|{day_time})", day_time = day_time()),
-            Datatype::DayTimeDuration => format!("-?P{}", day_time()),
-            Datatype::YearMonthDuration => format!("-?P{YEAR_MONTH}"),
+            Datatype::Duration => &[FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST],
+            Datatype::DayTimeDuration => &[FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST, DAYS_AND_TIME_ONLY],
+            Datatype::YearMonthDuration => &[FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST, YEARS_AND_MONTHS_ONLY],
         }
     }
 

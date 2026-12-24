@@ -126,7 +126,7 @@
 //!   weeks stand alone. Only the last element may carry a fraction, after a comma or a full stop, with a digit on each
 //!   side.
 //! - [`xsd::Duration::parse_lexical`] reads the XSD 1.1 Part 2 `duration`. It takes an optional minus sign and no
-//!   weeks. Only seconds may carry a fraction, after a full stop, with a digit on at least one side.
+//!   weeks. Only seconds may carry a fraction, after a full stop, with a digit on each side.
 //! - [`xsd::DayTimeDuration::parse_lexical`] reads `dayTimeDuration`, the `duration` forms with only days and a time
 //!   part.
 //! - [`xsd::YearMonthDuration::parse_lexical`] reads `yearMonthDuration`, the `duration` forms with only years and
@@ -144,7 +144,7 @@
 //! assert!(iso::Duration::parse_lexical("P1W2D").is_err());
 //!
 //! assert!(xsd::Duration::parse_lexical("-P1D").is_ok());
-//! assert!(xsd::Duration::parse_lexical("PT5.S").is_ok());
+//! assert!(xsd::Duration::parse_lexical("PT5.S").is_err());
 //! assert!(xsd::Duration::parse_lexical("PT0,5S").is_err());
 //! assert!(xsd::Duration::parse_lexical("P1W").is_err());
 //! ```

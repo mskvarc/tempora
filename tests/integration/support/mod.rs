@@ -147,12 +147,15 @@ pub(crate) fn structured(slots: &[&[&str]], accepts: impl Fn(&str) -> bool) -> V
     inputs
 }
 
-pub(crate) fn assert_language(accepts: impl Fn(&str) -> bool, pattern: &str, inputs: &[String]) {
-    let regex = Regex::new(&format!(r"\A(?:{pattern})\z")).unwrap();
-    let wrong: Vec<&String> = inputs.iter().filter(|text| accepts(text) != regex.is_match(text)).collect();
+pub(crate) fn assert_language(accepts: impl Fn(&str) -> bool, patterns: &[&str], inputs: &[String]) {
+    let expressions: Vec<Regex> = patterns.iter().map(|pattern| Regex::new(&format!(r"\A(?:{pattern})\z")).unwrap()).collect();
+    let wrong: Vec<&String> = inputs
+        .iter()
+        .filter(|text| accepts(text) != expressions.iter().all(|expression| expression.is_match(text)))
+        .collect();
     assert!(
         wrong.is_empty(),
-        "{} of {} inputs disagree with `{pattern}`, e.g. {:?}",
+        "{} of {} inputs disagree with {patterns:?}, e.g. {:?}",
         wrong.len(),
         inputs.len(),
         &wrong[..wrong.len().min(10)]
@@ -160,7 +163,7 @@ pub(crate) fn assert_language(accepts: impl Fn(&str) -> bool, pattern: &str, inp
     let accepted = inputs.iter().filter(|text| accepts(text)).count();
     assert!(
         accepted > 0 && accepted < inputs.len(),
-        "inputs for `{pattern}` are all accepted or all refused"
+        "inputs for {patterns:?} are all accepted or all refused"
     );
 }
 

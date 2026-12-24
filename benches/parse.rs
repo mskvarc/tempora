@@ -1,4 +1,4 @@
-//! Benchmarks against xsd-rs and jiff.
+//! Benchmarks of every layer, with the ISO 8601 readings against jiff.
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jiff::fmt::temporal::SpanParser;
@@ -10,7 +10,6 @@ use tempora::{
     iso,
     xsd::{self, DayTimeDuration},
 };
-use xsd_rs::lexical as xsd_rs_lexical;
 
 const SHORT: &[&str] = &["P1Y", "PT1H", "P1Y2M3DT4H5M6S", "-P10D", "PT0.5S"];
 
@@ -64,13 +63,8 @@ fn write_pass<T: Display>(values: &[T], buffer: &mut String) {
 fn xsd_lexical(c: &mut Criterion) {
     let mut group = c.benchmark_group("xsd-lexical");
     for (name, corpus) in [("short", SHORT), ("long", LEXICAL_LONG)] {
-        assert_accepted(corpus, |text| {
-            xsd::Duration::parse_lexical(text).is_ok() && xsd_rs_lexical::Duration::new(text).is_ok()
-        });
+        assert_accepted(corpus, |text| xsd::Duration::parse_lexical(text).is_ok());
         group.bench_function(format!("tempora/{name}"), |b| b.iter(|| pass(corpus, xsd::Duration::parse_lexical)));
-        group.bench_function(format!("xsd-rs-0.11.0/{name}"), |b| {
-            b.iter(|| pass(corpus, |text| xsd_rs_lexical::Duration::new(text).map(xsd_rs_lexical::Duration::parts)));
-        });
     }
     group.finish();
 }
@@ -78,9 +72,8 @@ fn xsd_lexical(c: &mut Criterion) {
 fn xsd_value(c: &mut Criterion) {
     let mut group = c.benchmark_group("xsd-value");
     for (name, corpus) in [("short", SHORT), ("long", VALUE_LONG)] {
-        assert_accepted(corpus, |text| text.parse::<xsd::Duration>().is_ok() && text.parse::<xsd_rs::Duration>().is_ok());
+        assert_accepted(corpus, |text| text.parse::<xsd::Duration>().is_ok());
         group.bench_function(format!("tempora/{name}"), |b| b.iter(|| pass(corpus, str::parse::<xsd::Duration>)));
-        group.bench_function(format!("xsd-rs-0.11.0/{name}"), |b| b.iter(|| pass(corpus, str::parse::<xsd_rs::Duration>)));
     }
     group.finish();
 }
@@ -123,14 +116,12 @@ fn order(c: &mut Criterion) {
 }
 
 fn text(c: &mut Criterion) {
-    let ours: Vec<xsd::Duration> = SHORT.iter().filter_map(|text| text.parse().ok()).collect();
-    let theirs: Vec<xsd_rs::Duration> = SHORT.iter().filter_map(|text| text.parse().ok()).collect();
+    let xsd: Vec<xsd::Duration> = SHORT.iter().filter_map(|text| text.parse().ok()).collect();
     let iso: Vec<iso::Duration> = ISO.iter().filter_map(|text| text.parse().ok()).collect();
-    assert_eq!((ours.len(), theirs.len(), iso.len()), (SHORT.len(), SHORT.len(), ISO.len()));
+    assert_eq!((xsd.len(), iso.len()), (SHORT.len(), ISO.len()));
     let mut buffer = String::with_capacity(64);
     let mut group = c.benchmark_group("text");
-    group.bench_function("tempora/xsd", |b| b.iter(|| write_pass(&ours, &mut buffer)));
-    group.bench_function("xsd-rs-0.11.0/xsd", |b| b.iter(|| write_pass(&theirs, &mut buffer)));
+    group.bench_function("tempora/xsd", |b| b.iter(|| write_pass(&xsd, &mut buffer)));
     group.bench_function("tempora/iso", |b| b.iter(|| write_pass(&iso, &mut buffer)));
     group.finish();
 }

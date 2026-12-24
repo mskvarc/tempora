@@ -55,13 +55,13 @@ impl Duration {
     /// ```
     /// use tempora::{Sign, Unit, lexical::Token, xsd::Duration};
     ///
-    /// let lexical = Duration::parse_lexical("-PT.5S")?;
+    /// let lexical = Duration::parse_lexical("-PT0.5S")?;
     /// assert_eq!(lexical.sign(), Sign::Negative);
     /// assert_eq!(
     ///     lexical
     ///         .element(Unit::Seconds)
     ///         .map(|element| element.number().as_str()),
-    ///     Some(".5")
+    ///     Some("0.5")
     /// );
     ///
     /// let error = Duration::parse_lexical("P1W").unwrap_err();

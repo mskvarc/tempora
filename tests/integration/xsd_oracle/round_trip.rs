@@ -67,7 +67,7 @@ fn values_round_trip_across_the_range() {
         format!("-P{}M", u32::MAX),
         format!("PT{}S", u128::MAX),
         format!("-PT0.{}1S", "0".repeat(37)),
-        format!("P{}DT.5S", u128::MAX / 864_000),
+        format!("P{}DT0.5S", u128::MAX / 864_000),
         "-P0Y0M0DT0H0M0.000S".to_owned(),
     ];
     for text in &texts {

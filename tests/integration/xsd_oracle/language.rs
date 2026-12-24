@@ -4,9 +4,9 @@ use crate::{
 };
 
 #[test]
-fn profiles_match_their_expressions() {
+fn tmp_6_profiles_match_the_expressions_of_the_standard() {
     for datatype in Datatype::ALL {
-        assert_language(|text| datatype.accepts(text), &datatype.pattern(), &datatype.inputs());
+        assert_language(|text| datatype.accepts(text), datatype.patterns(), &datatype.inputs());
     }
 }
 

@@ -87,7 +87,6 @@ pub(crate) struct Rules {
     pub(super) units: UnitSet,
     pub(super) fractions: UnitSet,
     decimal_signs: &'static [DecimalSign],
-    pub(super) empty_digits: bool,
 }
 
 impl Rules {
@@ -97,7 +96,6 @@ impl Rules {
         units: UnitSet::ALL,
         fractions: UnitSet::ALL,
         decimal_signs: &[DecimalSign::Comma, DecimalSign::FullStop],
-        empty_digits: false,
     };
 
     pub(crate) const XSD_DURATION: Rules = Rules {
@@ -106,7 +104,6 @@ impl Rules {
         units: UnitSet::ALL.without(Unit::Weeks),
         fractions: UnitSet::of(&[Unit::Seconds]),
         decimal_signs: &[DecimalSign::FullStop],
-        empty_digits: true,
     };
 
     pub(crate) const XSD_DAY_TIME_DURATION: Rules = Rules {

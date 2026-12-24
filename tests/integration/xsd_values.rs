@@ -29,8 +29,6 @@ canonical! {
     months_below_a_year: Duration, "P9Y11M" => "P9Y11M";
     twelve_months_carry_into_a_year: Duration, "P9Y12M" => "P10Y";
     every_carry_with_a_sign: Duration, "-P9Y12M1DT24H01M1.0001S" => "-P10Y2DT1M1.0001S";
-    empty_integer_gets_a_zero: Duration, "PT.5S" => "PT0.5S";
-    empty_fraction_dropped: Duration, "PT5.S" => "PT5S";
     zero_days_are_zero: Duration, "P0D" => "PT0S";
     negative_zero_is_zero: Duration, "-P0Y" => "PT0S";
     zero_seconds_beside_months_dropped: Duration, "P1MT0S" => "P1M";
@@ -112,7 +110,7 @@ fn seconds_past_a_decimal_are_out_of_range() {
     for text in [
         format!("PT{}0H", u128::MAX),
         format!("PT{}0S", u128::MAX),
-        format!("P{}DT.5S", u128::MAX / 86_400),
+        format!("P{}DT0.5S", u128::MAX / 86_400),
     ] {
         assert_eq!(text.parse::<Duration>(), Err(ParseError::OutOfRange(OutOfRange::Seconds)), "{text}");
     }

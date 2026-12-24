@@ -66,9 +66,9 @@ The lint levels in `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.taplo.toml` an
 
 - Tests use the public API and live in `tests/integration/`, in the module of the layer they cover.
 - A syntax error is tested with its position and the tokens it expects there.
-- Each profile is checked against a regular expression of its grammar, over generated and random text. A change to what a profile accepts changes its expression in the same pull request.
+- Each profile is checked against regular expressions of its grammar, over generated and random text. Those of the XSD profiles are the expressions XSD 1.1 Part 2 prints in 3.3.6.2, 3.4.26.1 and 3.4.27.1. A change to what a profile accepts changes its expressions in the same pull request.
 - Every value round-trips through its canonical text, and no text makes a parser panic.
-- The order of `xsd::Duration` is checked against the instants jiff reaches from the four reference dates of XSD 1.1, and XSD values and their canonical text against `xsd-rs`.
+- The order of `xsd::Duration` is checked against the instants jiff reaches from the four reference dates of XSD 1.1.
 
 ## Benchmarks
 
@@ -77,13 +77,13 @@ cargo bench --bench parse
 cargo bench --bench parse -- --warm-up-time 1 --measurement-time 3 --noplot
 ```
 
-The second command is a shorter run without plots. Criterion draws plots only when gnuplot is installed. Both compare tempora with `xsd-rs` 0.11.0 on XSD lexical forms, values and canonical text, and with jiff 1.1.1's `SpanParser` on ISO 8601 durations. They also time the orders of `duration` and `dayTimeDuration` values and the canonical text of ISO 8601 durations.
+The second command is a shorter run without plots. Criterion draws plots only when gnuplot is installed. Both time XSD lexical forms and values, ISO 8601 durations beside jiff 1.1.1's `SpanParser`, the orders of `duration` and `dayTimeDuration` values, and the canonical text of both standards.
 
 ## Dependencies
 
 - Every downstream build pays for a dependency, so add one only when the crate cannot do without it.
 - A runtime dependency builds without `std` and does not allocate. Set `default-features = false` when its defaults turn on `std`, and list only the features the crate uses. Development dependencies may use `std`.
-- Declare full versions (`1.2.3`, never `1` or `1.2`) and no range operators. `xsd-rs` is the one exception. It stays at exactly 0.11.0, so the differential tests keep comparing two independent implementations once later releases build on tempora.
+- Declare full versions (`1.2.3`, never `1` or `1.2`) and no range operators.
 - Keep every dependency table in alphabetical order.
 - Name a feature in kebab-case after what it enables, and enable optional dependencies with `dep:`.
 - `Cargo.lock` is committed, and CI builds with `--locked`.

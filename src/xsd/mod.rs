@@ -2,8 +2,9 @@
 //! `yearMonthDuration` (3.4.26).
 //!
 //! The lexical forms are ISO 8601's format with designators plus an optional minus sign, without weeks, and with a
-//! fraction on seconds only. A digit is needed on at least one side of the full stop, so `PT.5S` and `PT5.S` are both
-//! valid.
+//! fraction on seconds only. The fraction needs a digit on each side of its full stop, so neither `PT.5S` nor `PT5.S` is
+//! valid. The production for the seconds in 3.3.6.2 would allow both, but the regular expressions of the same section
+//! refuse them, and so does the W3C test suite.
 //!
 //! A value has whole months and exact seconds, which share one sign (3.3.6.1). A year is 12 months and a day 86,400
 //! seconds, so `P1Y` equals `P12M` and `P1D` equals `PT24H`, but `P1M` does not equal `P30D`. A `duration` is partially

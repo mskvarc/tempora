@@ -54,7 +54,7 @@ pub enum DecimalSign {
     FullStop,
 }
 
-/// A run of ASCII digits as written, with leading zeros.
+/// A run of one or more ASCII digits as written, with leading zeros.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Digits<'a>(&'a str);
 
@@ -65,21 +65,14 @@ impl<'a> Digits<'a> {
         self.0
     }
 
-    /// Whether there are no digits.
-    #[must_use]
-    pub const fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
-    /// The digits as an integer, or `None` above `u128::MAX`. No digits give zero.
+    /// The digits as an integer, or `None` above `u128::MAX`.
     #[must_use]
     pub fn to_u128(&self) -> Option<u128> {
         decimal::integer_from_digits(self.0.as_bytes(), &[])
     }
 }
 
-/// A number as written, with integer digits and optionally a decimal sign and fraction digits. XSD allows either run of
-/// digits to be empty, as in `.5` and `5.`.
+/// A number as written, with integer digits and optionally a decimal sign and fraction digits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Number<'a>(&'a str);
 

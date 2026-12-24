@@ -68,7 +68,7 @@ fn duration<'a, V: Profiled>(input: &mut &'a str, elements: &mut impl Elements<'
     let mut end = PartEnd::Empty;
     let mut time = false;
     loop {
-        if starts_number::<V>(allowed, input) {
+        if input.as_bytes().first().is_some_and(u8::is_ascii_digit) && !allowed.is_empty() {
             let (unit, closed) = element::<V>(allowed, input, elements)?;
             if closed {
                 end = PartEnd::Closed;
@@ -86,15 +86,15 @@ fn duration<'a, V: Profiled>(input: &mut &'a str, elements: &mut impl Elements<'
     }
     match end {
         PartEnd::Open | PartEnd::Closed if input.is_empty() => Ok(sign),
-        PartEnd::Empty | PartEnd::Open | PartEnd::Closed => Err(Failure::at(input, following::<V>(end, allowed, !time && !clock.is_empty()))),
+        PartEnd::Empty | PartEnd::Open | PartEnd::Closed => Err(Failure::at(input, following(end, allowed, !time && !clock.is_empty()))),
     }
 }
 
-const fn following<V: Profiled>(end: PartEnd, allowed: UnitSet, time_may_start: bool) -> Expected {
+const fn following(end: PartEnd, allowed: UnitSet, time_may_start: bool) -> Expected {
     match end {
         PartEnd::Closed => Expected::of(Token::End),
         PartEnd::Empty | PartEnd::Open => {
-            let mut expected = number_start_tokens::<V>(allowed);
+            let mut expected = if allowed.is_empty() { Expected::NONE } else { Expected::of(Token::Digit) };
             if time_may_start {
                 expected = expected.with(Token::TimeDesignator);
             }
@@ -106,39 +106,17 @@ const fn following<V: Profiled>(end: PartEnd, allowed: UnitSet, time_may_start: 
     }
 }
 
-const fn decimal_sign_may_start_number<V: Profiled>(allowed: UnitSet) -> bool {
-    V::RULES.empty_digits && !allowed.intersection(V::RULES.fractions).is_empty()
-}
-
-const fn number_start_tokens<V: Profiled>(allowed: UnitSet) -> Expected {
-    if allowed.is_empty() {
-        Expected::NONE
-    } else if decimal_sign_may_start_number::<V>(allowed) {
-        Expected::of(Token::Digit).union(const { V::RULES.decimal_sign_tokens() })
-    } else {
-        Expected::of(Token::Digit)
-    }
-}
-
-fn starts_number<V: Profiled>(allowed: UnitSet, input: &str) -> bool {
-    match input.as_bytes().first() {
-        Some(byte) if byte.is_ascii_digit() => !allowed.is_empty(),
-        Some(&byte) => decimal_sign_may_start_number::<V>(allowed) && V::RULES.decimal_sign(char::from(byte)).is_some(),
-        None => false,
-    }
-}
-
 fn element<'a, V: Profiled>(allowed: UnitSet, input: &mut &'a str, elements: &mut impl Elements<'a>) -> Result<(Unit, bool), Failure> {
     let fractions = allowed.intersection(V::RULES.fractions);
     let start = *input;
     let integer = Digits(digits(input));
     let decimal_sign = !fractions.is_empty() && eat_map(input, |byte| V::RULES.decimal_sign(char::from(byte))).is_some();
     let fraction = if decimal_sign {
-        let fraction = Digits(digits(input));
-        if fraction.is_empty() && (integer.is_empty() || !V::RULES.empty_digits) {
+        let fraction = digits(input);
+        if fraction.is_empty() {
             return Err(Failure::at(input, Expected::of(Token::Digit)));
         }
-        Some(fraction)
+        Some(Digits(fraction))
     } else {
         None
     };
