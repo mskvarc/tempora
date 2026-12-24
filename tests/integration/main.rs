@@ -1,6 +1,7 @@
 //! Integration tests of the public API.
 
 mod decimal;
+mod errors;
 mod iso_lexical;
 mod iso_oracle;
 mod iso_values;

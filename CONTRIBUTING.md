@@ -83,7 +83,7 @@ The second command is a shorter run without plots. Criterion draws plots only wh
 ## Dependencies
 
 - Every downstream build pays for a dependency, so add one only when the crate cannot do without it.
-- A runtime dependency builds without `std` and does not allocate. Set `default-features = false` when its defaults turn on `std`, and list only the features the crate uses. Development dependencies may use `std`.
+- A runtime dependency builds without `std`, does not allocate and brings in no procedural macro. Set `default-features = false` when its defaults turn on `std`, and list only the features the crate uses. Development dependencies may use `std`.
 - Declare full versions (`1.2.3`, never `1` or `1.2`) and no range operators.
 - Keep every dependency table in alphabetical order.
 - Name a feature in kebab-case after what it enables, and enable optional dependencies with `dep:`.

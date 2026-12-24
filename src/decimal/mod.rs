@@ -7,7 +7,7 @@ pub use parse::ParseDecimalError;
 pub(crate) use parse::{integer_from_digits, leading_digits};
 
 use crate::decimal::wide::Wide;
-use core::cmp::Ordering;
+use core::{cmp::Ordering, error::Error, fmt};
 
 const MAX_SCALE: u8 = 38;
 
@@ -43,9 +43,16 @@ pub struct Decimal {
 }
 
 /// A number with more than 38 fractional digits, or with digits that do not fit in a `u128`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, thiserror::Error)]
-#[error("number out of range: its digits exceed 2^128 - 1 or it has more than 38 fractional digits")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct DecimalOutOfRange;
+
+impl fmt::Display for DecimalOutOfRange {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("number out of range: its digits exceed 2^128 - 1 or it has more than 38 fractional digits")
+    }
+}
+
+impl Error for DecimalOutOfRange {}
 
 impl Decimal {
     /// Zero.

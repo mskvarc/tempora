@@ -1,22 +1,40 @@
 use crate::decimal::{Decimal, DecimalOutOfRange};
-use core::str::FromStr;
+use core::{error::Error, fmt, str::FromStr};
 
 const U64_DIGITS: usize = 19;
 
 /// A text that is not a decimal in plain notation, or whose number a [`Decimal`] does not hold.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, thiserror::Error)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ParseDecimalError {
     /// The text is not digits, then optionally a full stop and digits. From [`Decimal::from_digits`], a run holds a
     /// character that is not an ASCII digit.
-    #[error("not a decimal: expected digits, then optionally a full stop and digits; reading stopped at position {position}")]
     Syntax {
         /// The byte offset of the first character that does not fit, or the text's length when the text ends early.
         /// [`Decimal::from_digits`] counts as if the runs were one text with a decimal sign between them.
         position: usize,
     },
     /// The number is outside what a [`Decimal`] holds.
-    #[error(transparent)]
-    OutOfRange(#[from] DecimalOutOfRange),
+    OutOfRange(DecimalOutOfRange),
+}
+
+impl fmt::Display for ParseDecimalError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ParseDecimalError::Syntax { position } => write!(
+                f,
+                "not a decimal: expected digits, then optionally a full stop and digits; reading stopped at position {position}"
+            ),
+            ParseDecimalError::OutOfRange(error) => fmt::Display::fmt(error, f),
+        }
+    }
+}
+
+impl Error for ParseDecimalError {}
+
+impl From<DecimalOutOfRange> for ParseDecimalError {
+    fn from(error: DecimalOutOfRange) -> ParseDecimalError {
+        ParseDecimalError::OutOfRange(error)
+    }
 }
 
 impl Decimal {

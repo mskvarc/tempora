@@ -9,25 +9,34 @@ use crate::{
     iso,
     unit::{DAYS_PER_WEEK, Unit},
 };
-use core::time::Duration;
+use core::{error::Error, fmt, time::Duration};
 
 /// A duration whose length under UTC without leap seconds is not a [`core::time::Duration`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, thiserror::Error)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum LengthError {
     /// The duration has years or months, which have no fixed length.
-    #[error("no fixed length: the duration has years or months, and a month lasts 28 to 31 days")]
     CalendarMonths,
     /// The seconds have more than nine fractional digits.
-    #[error("finer than a nanosecond: the seconds have more than 9 fractional digits")]
     FinerThanNanosecond,
     /// The length exceeds what a [`core::time::Duration`] holds.
-    #[error("length out of range: above 18446744073709551615.999999999 seconds")]
     OutOfRange,
     /// The duration is negative.
-    #[error("negative duration: a core::time::Duration is non-negative")]
     Negative,
 }
+
+impl fmt::Display for LengthError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            LengthError::CalendarMonths => "no fixed length: the duration has years or months, and a month lasts 28 to 31 days",
+            LengthError::FinerThanNanosecond => "finer than a nanosecond: the seconds have more than 9 fractional digits",
+            LengthError::OutOfRange => "length out of range: above 18446744073709551615.999999999 seconds",
+            LengthError::Negative => "negative duration: a core::time::Duration is non-negative",
+        })
+    }
+}
+
+impl Error for LengthError {}
 
 const SECONDS_PER_MINUTE: u128 = 60;
 

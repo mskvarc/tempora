@@ -19,7 +19,6 @@ all-features = true
 [dependencies]
 itoa = "1.0.19"
 serde = { version = "1.0.230", default-features = false, optional = true }
-thiserror = { version = "2.0.21", default-features = false }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }

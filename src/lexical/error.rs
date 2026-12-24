@@ -2,7 +2,7 @@ use crate::{
     lexical::{DecimalSign, Profile, rules::UnitSet},
     unit::Unit,
 };
-use core::fmt;
+use core::{error::Error, fmt};
 
 /// A kind of character, or the end of the text, that a duration may continue with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -198,8 +198,7 @@ fn write_separator(f: &mut fmt::Formatter<'_>, index: usize, count: usize) -> fm
 }
 
 /// A text that is not a duration of the profile it was read with.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, thiserror::Error)]
-#[error("not an {profile}: expected {expected} at position {position}")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct SyntaxError {
     profile: Profile,
     position: usize,
@@ -226,6 +225,15 @@ impl SyntaxError {
         self.expected
     }
 }
+
+impl fmt::Display for SyntaxError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let SyntaxError { profile, position, expected } = self;
+        write!(f, "not an {profile}: expected {expected} at position {position}")
+    }
+}
+
+impl Error for SyntaxError {}
 
 pub(super) struct Failure {
     remaining: usize,
