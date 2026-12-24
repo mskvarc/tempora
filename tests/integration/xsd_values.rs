@@ -34,6 +34,8 @@ canonical! {
     zero_seconds_beside_months_dropped: Duration, "P1MT0S" => "P1M";
     a_day_of_hours_carries: Duration, "P0Y1M0DT24H" => "P1M1D";
     one_nanosecond_negative: Duration, "-PT0.000000001S" => "-PT0.000000001S";
+    minutes_past_an_hour_carry: Duration, "PT1H92M" => "PT2H32M";
+    seconds_past_a_minute_carry: Duration, "PT1M75S" => "PT2M15S";
     trailing_fraction_zeros_dropped: Duration, "PT1.0000000000000S" => "PT1S";
     ten_fraction_digits: Duration, "PT1.1234567891S" => "PT1.1234567891S";
     largest_months: Duration, "P18446744073709551615M" => "P1537228672809129301Y3M";
@@ -95,7 +97,7 @@ fn equal_values_hash_alike() {
 }
 
 #[test]
-fn tmp_2_months_go_up_to_u64_max() {
+fn months_go_up_to_u64_max() {
     let largest_years = "P1537228672809129301Y";
     assert_eq!(largest_years.parse::<Duration>().map(|value| value.months()), Ok(18_446_744_073_709_551_612));
     assert_eq!(
@@ -208,7 +210,7 @@ order! {
 }
 
 #[test]
-fn tmp_4_durations_that_only_reach_the_same_instants_are_not_equal() {
+fn durations_that_only_reach_the_same_instants_are_not_equal() {
     let (years, days) = (duration("P400Y"), duration("P146097D"));
     assert_ne!(years, days);
     assert_eq!(years.partial_cmp(&days), None);

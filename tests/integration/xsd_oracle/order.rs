@@ -94,7 +94,7 @@ fn seconds_reached(sign: Sign, months: u64, seconds: u128) -> [i128; 4] {
 }
 
 #[test]
-fn tmp_3_months_up_to_the_bound_have_the_order_of_the_instants_reached() {
+fn months_up_to_the_bound_have_the_order_of_the_instants_reached() {
     let bound = u64::MAX;
     let mut values = vec![(0, 0), (0, 1 << 126), (bound, 1 << 126)];
     for months in [1, 13, 4_799, 4_800, 4_801, 1 << 32, 1 << 63, bound - 4_800, bound - 15, bound - 1, bound] {

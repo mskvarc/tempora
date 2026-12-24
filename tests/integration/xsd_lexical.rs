@@ -84,7 +84,7 @@ refused! {
 }
 
 #[test]
-fn tmp_1_w3c_simple086_needs_a_digit_on_both_sides() {
+fn w3c_simple086_needs_a_digit_on_both_sides() {
     let position = |text: &str| xsd::Duration::parse_lexical(text).map(|_| ()).map_err(|error| error.position());
     assert_eq!(position("PT12H30M12.5S"), Ok(()));
     assert_eq!(position("PT12H30M12.S"), Err(11));

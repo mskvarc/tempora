@@ -4,10 +4,34 @@ mod order;
 mod round_trip;
 
 use crate::support::{fragments, structured};
-use tempora::{lexical::SyntaxError, xsd};
+use tempora::{
+    Decimal,
+    Sign,
+    lexical::SyntaxError,
+    xsd::{self, ParseError},
+};
 
-// The three expressions of XSD 1.1 Part 2 3.3.6.2. The first is printed there with `[0-9]+Y?` where it means the group
-// `([0-9]+Y)?`, as the single expression after them shows.
+// The single expression of XSD 1.1 Part 2 3.3.6.2, as printed there with white space for legibility.
+const DURATION: &str = r"(?x)
+-?P( ( ( [0-9]+Y([0-9]+M)?([0-9]+D)?
+       | ([0-9]+M)([0-9]+D)?
+       | ([0-9]+D)
+       )
+       (T ( ([0-9]+H)([0-9]+M)?([0-9]+(\.[0-9]+)?S)?
+          | ([0-9]+M)([0-9]+(\.[0-9]+)?S)?
+          | ([0-9]+(\.[0-9]+)?S)
+          )
+       )?
+    )
+  | (T ( ([0-9]+H)([0-9]+M)?([0-9]+(\.[0-9]+)?S)?
+       | ([0-9]+M)([0-9]+(\.[0-9]+)?S)?
+       | ([0-9]+(\.[0-9]+)?S)
+       )
+    )
+  )";
+
+// The three expressions that 3.3.6.2 intersects. The first is printed there with `[0-9]+Y?` where it means the group
+// `([0-9]+Y)?`, as the single expression shows.
 const FIELDS_IN_ORDER: &str = r"-?P([0-9]+Y)?([0-9]+M)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\.[0-9]+)?S)?)?";
 const ANY_FIELD: &str = ".*[YMDHS].*";
 const TIME_DESIGNATOR_NOT_LAST: &str = ".*[^T]";
@@ -48,11 +72,19 @@ impl Datatype {
         self.parse(text).is_ok()
     }
 
+    fn value(self, text: &str) -> Result<(Sign, u64, Decimal), ParseError> {
+        match self {
+            Datatype::Duration => text.parse().map(|value: xsd::Duration| (value.sign(), value.months(), value.seconds())),
+            Datatype::DayTimeDuration => text.parse().map(|value: xsd::DayTimeDuration| (value.sign(), 0, value.seconds())),
+            Datatype::YearMonthDuration => text.parse().map(|value: xsd::YearMonthDuration| (value.sign(), value.months(), Decimal::ZERO)),
+        }
+    }
+
     const fn patterns(self) -> &'static [&'static str] {
         match self {
-            Datatype::Duration => &[FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST],
-            Datatype::DayTimeDuration => &[FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST, DAYS_AND_TIME_ONLY],
-            Datatype::YearMonthDuration => &[FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST, YEARS_AND_MONTHS_ONLY],
+            Datatype::Duration => &[DURATION, FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST],
+            Datatype::DayTimeDuration => &[DURATION, FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST, DAYS_AND_TIME_ONLY],
+            Datatype::YearMonthDuration => &[DURATION, FIELDS_IN_ORDER, ANY_FIELD, TIME_DESIGNATOR_NOT_LAST, YEARS_AND_MONTHS_ONLY],
         }
     }
 

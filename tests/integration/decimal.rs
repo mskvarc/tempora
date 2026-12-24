@@ -196,7 +196,7 @@ fn plain_notation_refuses_anything_else() {
 }
 
 #[test]
-fn tmp_5_two_runs_of_digits_make_a_decimal() {
+fn two_runs_of_digits_make_a_decimal() {
     for (integer, fraction, expected) in [
         ("7", "", Decimal::from_integer(7)),
         ("007", "500", decimal(75, 1)),
