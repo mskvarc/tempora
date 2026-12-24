@@ -7,11 +7,11 @@ use crate::{
 };
 
 #[inline]
-pub(super) fn lexical_months<V>(lexical: &Lexical<'_, V>) -> Result<u32, OutOfRange> {
+pub(super) fn lexical_months<V>(lexical: &Lexical<'_, V>) -> Result<u64, OutOfRange> {
     let years = integer(lexical, Unit::Years).ok_or(OutOfRange::Months)?;
     let months = integer(lexical, Unit::Months).ok_or(OutOfRange::Months)?;
     let total = years.checked_mul(MONTHS_PER_YEAR).and_then(|carried| carried.checked_add(months));
-    total.and_then(|sum| u32::try_from(sum).ok()).ok_or(OutOfRange::Months)
+    total.and_then(|sum| u64::try_from(sum).ok()).ok_or(OutOfRange::Months)
 }
 
 #[inline]

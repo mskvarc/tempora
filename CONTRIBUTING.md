@@ -68,7 +68,7 @@ The lint levels in `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.taplo.toml` an
 - A syntax error is tested with its position and the tokens it expects there.
 - Each profile is checked against regular expressions of its grammar, over generated and random text. Those of the XSD profiles are the expressions XSD 1.1 Part 2 prints in 3.3.6.2, 3.4.26.1 and 3.4.27.1. A change to what a profile accepts changes its expressions in the same pull request.
 - Every value round-trips through its canonical text, and no text makes a parser panic.
-- The order of `xsd::Duration` is checked against the instants jiff reaches from the four reference dates of XSD 1.1.
+- The order of `xsd::Duration` is checked against the instants jiff reaches from the four reference dates of XSD 1.1, and past jiff's years against the timeline of XSD 1.1. The canonical text of XSD values is checked against the canonical mapping of XSD 1.1.
 
 ## Benchmarks
 

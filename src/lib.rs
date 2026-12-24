@@ -155,7 +155,7 @@
 //!
 //! - [`Decimal`] is the number of every [`iso`] component and of XSD seconds. It holds up to 38 fractional digits, and
 //!   its digits, read as one integer without trailing fractional zeros, fit in a `u128`.
-//! - XSD months go up to `u32::MAX`.
+//! - XSD months go up to `u64::MAX`.
 //! - [`utc_without_leap_seconds::length`] refuses a fraction finer than a nanosecond and a length past
 //!   `core::time::Duration::MAX`.
 //!

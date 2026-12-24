@@ -20,7 +20,7 @@ fn write_start(text: &mut Canonical, sign: Sign) -> fmt::Result {
     }
 }
 
-fn write_year_month(text: &mut Canonical, months: u32) -> fmt::Result {
+fn write_year_month(text: &mut Canonical, months: u64) -> fmt::Result {
     let months = u128::from(months);
     let (years, months) = (months / MONTHS_PER_YEAR, months % MONTHS_PER_YEAR);
     if years != 0 {

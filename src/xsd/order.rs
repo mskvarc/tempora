@@ -6,15 +6,16 @@ use crate::{
 };
 use core::cmp::Ordering;
 
-const REFERENCES: [(i64, i64); 4] = [(1696, 9), (1697, 2), (1903, 3), (1903, 7)];
+const REFERENCES: [(u64, u64); 4] = [(1696, 9), (1697, 2), (1903, 3), (1903, 7)];
 
-const fn days_to_month(year: i64, month: i64) -> i64 {
+const MONTHS_PER_CYCLE: u64 = 4_800;
+
+const DAYS_PER_CYCLE: u128 = 146_097;
+
+const fn days_to_month(year: u64, month: u64) -> u64 {
     let year = if month <= 2 { year - 1 } else { year };
-    let era = year.div_euclid(400);
-    let year_of_era = year.rem_euclid(400);
     let day_of_year = (153 * ((month + 9) % 12) + 2) / 5;
-    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
-    era * 146_097 + day_of_era - 719_468
+    year * 365 + year / 4 - year / 100 + year / 400 + day_of_year
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -25,15 +26,18 @@ struct Reach {
 }
 
 impl Reach {
-    fn of((year, month): (i64, i64), duration: &Duration) -> Reach {
-        let months = i64::from(duration.months());
-        let shift = match duration.sign() {
-            Sign::Positive => months,
-            Sign::Negative => -months,
+    fn of((year, month): (u64, u64), duration: &Duration) -> Reach {
+        // Every 400 Gregorian years have the same number of days, so whole cycles need no reference date. The months left
+        // are fewer than 4,800, which takes no reference date below year 1296.
+        let (cycles, months) = (duration.months() / MONTHS_PER_CYCLE, duration.months() % MONTHS_PER_CYCLE);
+        let start = year * 12 + month - 1;
+        let end = match duration.sign() {
+            Sign::Positive => start + months,
+            Sign::Negative => start - months,
         };
-        let end = year * 12 + month - 1 + shift;
-        let days = days_to_month(end.div_euclid(12), end.rem_euclid(12) + 1).abs_diff(days_to_month(year, month));
-        let (whole, carry) = (u128::from(days) * SECONDS_PER_DAY).overflowing_add(duration.seconds().integer_part());
+        let days = days_to_month(end / 12, end % 12 + 1).abs_diff(days_to_month(year, month));
+        let days = u128::from(cycles) * DAYS_PER_CYCLE + u128::from(days);
+        let (whole, carry) = (days * SECONDS_PER_DAY).overflowing_add(duration.seconds().integer_part());
         Reach {
             carry,
             whole,

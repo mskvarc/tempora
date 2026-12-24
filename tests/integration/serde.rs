@@ -73,8 +73,8 @@ fn each_datatype_refuses_with_its_own_profile_and_position() {
 
 #[test]
 fn a_value_out_of_range_is_refused_with_its_error() {
-    let error = "P4294967296M".parse::<Duration>().unwrap_err();
-    assert_eq!(refusal::<Duration>("P4294967296M"), error.to_string());
+    let error = "P18446744073709551616M".parse::<Duration>().unwrap_err();
+    assert_eq!(refusal::<Duration>("P18446744073709551616M"), error.to_string());
 }
 
 #[test]

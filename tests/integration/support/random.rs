@@ -14,6 +14,11 @@ impl Rng {
         usize::try_from(self.next_u64() % u64::try_from(n).unwrap()).unwrap()
     }
 
+    /// A number of any length up to 64 bits, and zero in one of four.
+    pub(crate) fn magnitude(&mut self) -> u64 {
+        if self.below(4) == 0 { 0 } else { self.next_u64() >> self.below(64) }
+    }
+
     pub(crate) fn sign(&mut self) -> Sign {
         if self.below(2) == 0 { Sign::Positive } else { Sign::Negative }
     }

@@ -18,15 +18,15 @@ fn has_seconds(duration: &iso::Duration) -> bool {
     SECONDS_UNITS.iter().any(|&unit| !duration.get(unit).is_zero())
 }
 
-fn whole_months(duration: &iso::Duration) -> Result<u32, FromIsoError> {
+fn whole_months(duration: &iso::Duration) -> Result<u64, FromIsoError> {
     let months = duration.months_with_years().ok_or(OutOfRange::Months)?;
     if !months.is_integer() {
         return Err(FromIsoError::NotWholeMonths);
     }
-    Ok(u32::try_from(months.integer_part()).map_err(|_| OutOfRange::Months)?)
+    Ok(u64::try_from(months.integer_part()).map_err(|_| OutOfRange::Months)?)
 }
 
-fn canonical_components(months: u32, seconds: Decimal) -> iso::Duration {
+fn canonical_components(months: u64, seconds: Decimal) -> iso::Duration {
     let months = u128::from(months);
     let DayTime { days, hours, minutes, seconds } = DayTime::of(seconds);
     iso::Duration::ZERO

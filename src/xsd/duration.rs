@@ -38,7 +38,7 @@ use core::{str::FromStr, time};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Duration {
     sign: Sign,
-    months: u32,
+    months: u64,
     seconds: Decimal,
 }
 
@@ -79,7 +79,7 @@ impl Duration {
 
     /// The duration of `months` and `seconds`, both with `sign`. Zero is positive whatever `sign` is.
     #[must_use]
-    pub const fn new(sign: Sign, months: u32, seconds: Decimal) -> Duration {
+    pub const fn new(sign: Sign, months: u64, seconds: Decimal) -> Duration {
         if months == 0 && seconds.is_zero() {
             Duration::ZERO
         } else {
@@ -95,7 +95,7 @@ impl Duration {
 
     /// The months, without the sign.
     #[must_use]
-    pub const fn months(&self) -> u32 {
+    pub const fn months(&self) -> u64 {
         self.months
     }
 

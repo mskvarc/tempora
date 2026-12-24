@@ -31,7 +31,7 @@ use core::str::FromStr;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct YearMonthDuration {
     sign: Sign,
-    months: u32,
+    months: u64,
 }
 
 impl YearMonthDuration {
@@ -64,7 +64,7 @@ impl YearMonthDuration {
 
     /// The duration of `months` with `sign`. Zero is positive whatever `sign` is.
     #[must_use]
-    pub const fn new(sign: Sign, months: u32) -> YearMonthDuration {
+    pub const fn new(sign: Sign, months: u64) -> YearMonthDuration {
         if months == 0 {
             YearMonthDuration::ZERO
         } else {
@@ -80,7 +80,7 @@ impl YearMonthDuration {
 
     /// The months, without the sign.
     #[must_use]
-    pub const fn months(&self) -> u32 {
+    pub const fn months(&self) -> u64 {
         self.months
     }
 

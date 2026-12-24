@@ -3,8 +3,8 @@ use crate::lexical::SyntaxError;
 /// A duration whose property exceeds what an XSD value holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, thiserror::Error)]
 pub enum OutOfRange {
-    /// The months exceed `u32::MAX`.
-    #[error("months out of range: above 4294967295")]
+    /// The months exceed `u64::MAX`.
+    #[error("months out of range: above 18446744073709551615")]
     Months,
     /// The seconds are outside what a [`Decimal`](crate::Decimal) holds.
     #[error("seconds out of range: their digits exceed 2^128 - 1 or they have more than 38 fractional digits")]

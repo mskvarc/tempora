@@ -36,13 +36,14 @@ canonical! {
     one_nanosecond_negative: Duration, "-PT0.000000001S" => "-PT0.000000001S";
     trailing_fraction_zeros_dropped: Duration, "PT1.0000000000000S" => "PT1S";
     ten_fraction_digits: Duration, "PT1.1234567891S" => "PT1.1234567891S";
-    largest_months: Duration, "P4294967295M" => "P357913941Y3M";
+    largest_months: Duration, "P18446744073709551615M" => "P1537228672809129301Y3M";
     day_time_carries: DayTimeDuration, "-P1DT24H01M1.0001S" => "-P2DT1M1.0001S";
     day_time_largest_signed_long: DayTimeDuration, "PT9223372036854775807S" => "P106751991167300DT15H30M7S";
     day_time_negative_zero: DayTimeDuration, "-PT0S" => "PT0S";
     day_time_hours_below_a_day: DayTimeDuration, "PT23H59M59.9S" => "PT23H59M59.9S";
     year_month_zero: YearMonthDuration, "P0M" => "P0M";
     year_month_negative_zero: YearMonthDuration, "-P0Y" => "P0M";
+    year_month_largest_months: YearMonthDuration, "-P1537228672809129301Y3M" => "-P1537228672809129301Y3M";
     year_month_carry: YearMonthDuration, "-P1Y12M" => "-P2Y";
 }
 
@@ -94,10 +95,24 @@ fn equal_values_hash_alike() {
 }
 
 #[test]
-fn months_past_u32_are_out_of_range() {
-    assert_eq!("P4294967296M".parse::<Duration>(), Err(ParseError::OutOfRange(OutOfRange::Months)));
-    assert_eq!("P357913942Y".parse::<YearMonthDuration>(), Err(ParseError::OutOfRange(OutOfRange::Months)));
+fn tmp_2_months_go_up_to_u64_max() {
+    let largest_years = "P1537228672809129301Y";
+    assert_eq!(largest_years.parse::<Duration>().map(|value| value.months()), Ok(18_446_744_073_709_551_612));
+    assert_eq!(
+        largest_years.parse::<YearMonthDuration>().map(|value| value.months()),
+        Ok(18_446_744_073_709_551_612)
+    );
+    assert_eq!("P18446744073709551615M".parse::<Duration>().map(|value| value.months()), Ok(u64::MAX));
+    for text in ["P1537228672809129302Y", "P1537228672809129301Y4M", "P18446744073709551616M"] {
+        assert_eq!(text.parse::<Duration>(), Err(ParseError::OutOfRange(OutOfRange::Months)), "{text}");
+        assert_eq!(text.parse::<YearMonthDuration>(), Err(ParseError::OutOfRange(OutOfRange::Months)), "{text}");
+    }
     assert_eq!(format!("P{}0Y", u128::MAX).parse::<Duration>(), Err(ParseError::OutOfRange(OutOfRange::Months)));
+}
+
+#[test]
+fn a_duration_takes_48_bytes() {
+    assert_eq!(size_of::<Duration>(), 48);
 }
 
 #[test]
@@ -128,7 +143,7 @@ fn syntax_errors_pass_through() {
 
 #[test]
 fn errors_say_why_there_is_no_value() {
-    assert_eq!(OutOfRange::Months.to_string(), "months out of range: above 4294967295");
+    assert_eq!(OutOfRange::Months.to_string(), "months out of range: above 18446744073709551615");
     assert_eq!(
         OutOfRange::Seconds.to_string(),
         "seconds out of range: their digits exceed 2^128 - 1 or they have more than 38 fractional digits"
@@ -180,10 +195,24 @@ order! {
     year_against_eleven_months_and_31_days: "P1Y" => ["P11M31D"] None;
     negative_below_zero_and_positive: "-P1D" => ["PT0S", "PT1S", "P1M"] Some(Ordering::Less);
     identical_values_are_equal: "P1Y" => ["P12M", "P0Y12M0D"] Some(Ordering::Equal);
-    four_hundred_years_against_their_days: "P400Y" => ["P146097D"] None;
     four_hundred_years_above_a_day_less: "P400Y" => ["P146096D"] Some(Ordering::Greater);
     four_hundred_years_below_a_day_more: "P400Y" => ["P146098D"] Some(Ordering::Less);
+    largest_years_below_two_to_the_127_seconds: "P1537228672809129301Y" => ["PT170141183460469231731687303715884105728S"] Some(Ordering::Less);
+    largest_years_above_a_signed_long_of_seconds: "P768614336404564650Y" => ["PT9223372036854775807S"] Some(Ordering::Greater);
+    whole_cycles_against_their_days: "P1537228672809129200Y" => ["P561461243528488371831D"] None;
+    whole_cycles_above_a_second_less: "P1537228672809129200Y" => ["P561461243528488371830DT23H59M59S"] Some(Ordering::Greater);
+    whole_cycles_below_a_second_more: "P1537228672809129200Y" => ["P561461243528488371831DT1S"] Some(Ordering::Less);
+    negative_whole_cycles_above_a_second_more: "-P1537228672809129200Y" => ["-P561461243528488371831DT1S"] Some(Ordering::Greater);
+    a_month_past_the_largest_seconds: "P1MT340282366920938463463374607431768211454S" => ["PT340282366920938463463374607431768211455S"] Some(Ordering::Greater);
     fractions_of_a_second_compare: "PT0.5S" => ["PT0.25S", "-PT1S"] Some(Ordering::Greater);
+}
+
+#[test]
+fn tmp_4_durations_that_only_reach_the_same_instants_are_not_equal() {
+    let (years, days) = (duration("P400Y"), duration("P146097D"));
+    assert_ne!(years, days);
+    assert_eq!(years.partial_cmp(&days), None);
+    assert_eq!(days.partial_cmp(&years), None);
 }
 
 #[test]
@@ -241,7 +270,8 @@ fn iso_fractions_of_a_month_have_no_xsd_value() {
 
 #[test]
 fn iso_values_past_the_xsd_bounds_are_out_of_range() {
-    assert_eq!(from_iso("P357913942Y"), Err(FromIsoError::OutOfRange(OutOfRange::Months)));
+    assert_eq!(from_iso("P1537228672809129301Y3M").map(|value| value.months()), Ok(u64::MAX));
+    assert_eq!(from_iso("P1537228672809129302Y"), Err(FromIsoError::OutOfRange(OutOfRange::Months)));
     let weeks = format!("P{}W", u128::MAX / 604_800 + 1);
     assert_eq!(from_iso(&weeks), Err(FromIsoError::OutOfRange(OutOfRange::Seconds)));
 }
@@ -265,9 +295,9 @@ fn iso_durations_with_years_and_months_only_become_year_month_durations() {
     assert_eq!(year_month("P0.5Y").map(|value| value.months()), Ok(6));
     assert_eq!(year_month("PT0S"), Ok(YearMonthDuration::ZERO));
     assert_eq!(year_month("P1D"), Err(FromIsoError::NotYearMonthDuration));
-    assert_eq!(year_month("P357913942YT1S"), Err(FromIsoError::NotYearMonthDuration));
+    assert_eq!(year_month("P1537228672809129302YT1S"), Err(FromIsoError::NotYearMonthDuration));
     assert_eq!(year_month("P0.5M"), Err(FromIsoError::NotWholeMonths));
-    assert_eq!(year_month("P357913942Y"), Err(FromIsoError::OutOfRange(OutOfRange::Months)));
+    assert_eq!(year_month("P1537228672809129302Y"), Err(FromIsoError::OutOfRange(OutOfRange::Months)));
 }
 
 #[test]
