@@ -36,7 +36,7 @@ body:
     attributes:
       label: Dependency line
       description: The `tempora` line from your `Cargo.toml`.
-      placeholder: 'tempora = "0.1.0"'
+      placeholder: 'tempora = "0.2.0"'
       render: toml
     validations:
       required: true

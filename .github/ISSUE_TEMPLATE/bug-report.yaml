@@ -36,7 +36,7 @@ body:
     attributes:
       label: Dependency line
       description: The `tempora` line from your `Cargo.toml`, so the version and the enabled features are both visible.
-      placeholder: 'tempora = { version = "0.1.0", features = ["serde"] }'
+      placeholder: 'tempora = { version = "0.2.0", features = ["serde"] }'
       render: toml
     validations:
       required: true

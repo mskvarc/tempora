@@ -40,7 +40,7 @@ Values are `Copy`, parsing borrows the text, errors hold no strings, and text is
 
 ```toml
 [dependencies]
-tempora = "0.1.0"
+tempora = "0.2.0"
 ```
 
 Read durations of both standards, take a length, and see what a syntax error reports.
