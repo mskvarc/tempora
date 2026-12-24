@@ -28,7 +28,7 @@ pub(crate) struct NumberRead<'a> {
 impl NumberRead<'_> {
     #[inline]
     pub(crate) fn to_decimal(self) -> Result<Decimal, DecimalOutOfRange> {
-        Decimal::from_digits(self.integer.0.as_bytes(), self.fraction.map(|Digits(digits)| digits.as_bytes()))
+        Decimal::from_ascii_digits(self.integer.0.as_bytes(), self.fraction.map(|Digits(digits)| digits.as_bytes()))
     }
 }
 

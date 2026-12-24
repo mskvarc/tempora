@@ -196,6 +196,59 @@ fn plain_notation_refuses_anything_else() {
 }
 
 #[test]
+fn tmp_5_two_runs_of_digits_make_a_decimal() {
+    for (integer, fraction, expected) in [
+        ("7", "", Decimal::from_integer(7)),
+        ("007", "500", decimal(75, 1)),
+        ("", "5", decimal(5, 1)),
+        ("", "", Decimal::ZERO),
+        ("1000", "", Decimal::from_integer(1000)),
+        ("0", &format!("{}1", "0".repeat(37)), decimal(1, 38)),
+        ("3", "40282366920938463463374607431768211455", decimal(u128::MAX, 38)),
+        (&"0".repeat(300), &"0".repeat(300), Decimal::ZERO),
+    ] {
+        assert_eq!(Decimal::from_digits(integer, fraction), Ok(expected), "{integer:?} and {fraction:?}");
+    }
+}
+
+#[test]
+fn runs_of_digits_have_the_bound() {
+    let fine = format!("{}1", "0".repeat(38));
+    for (integer, fraction) in [
+        ("340282366920938463463374607431768211456", ""),
+        ("34028236692093846346", "3374607431768211456"),
+        ("0", fine.as_str()),
+        ("", &format!("{}1", "0".repeat(300))),
+    ] {
+        assert_eq!(
+            Decimal::from_digits(integer, fraction),
+            Err(ParseDecimalError::OutOfRange(DecimalOutOfRange)),
+            "{integer:?} and {fraction:?}"
+        );
+    }
+}
+
+#[test]
+fn runs_of_anything_but_digits_are_refused_where_they_stop() {
+    for (integer, fraction, position) in [
+        ("-1", "", 0),
+        ("1.5", "", 1),
+        ("12\u{e9}", "3", 2),
+        ("12", "3e4", 4),
+        ("", " 5", 1),
+        ("1", "\u{661}", 2),
+        ("1x", "y", 1),
+        (&"9".repeat(60), "x", 61),
+    ] {
+        assert_eq!(
+            Decimal::from_digits(integer, fraction),
+            Err(ParseDecimalError::Syntax { position }),
+            "{integer:?} and {fraction:?}"
+        );
+    }
+}
+
+#[test]
 fn plain_notation_has_the_bound() {
     let wide = "340282366920938463463374607431768211456";
     assert_eq!(wide.parse::<Decimal>(), Err(ParseDecimalError::OutOfRange(DecimalOutOfRange)));

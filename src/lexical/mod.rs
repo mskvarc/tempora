@@ -108,8 +108,8 @@ impl<'a> Number<'a> {
     /// [`DecimalOutOfRange`] when the number is outside what a [`Decimal`] holds.
     pub fn to_decimal(&self) -> Result<Decimal, DecimalOutOfRange> {
         match self.decimal_sign() {
-            Some((at, _)) => Decimal::from_digits(self.0.split_at(at).0.as_bytes(), Some(self.0.split_at(at + 1).1.as_bytes())),
-            None => Decimal::from_digits(self.0.as_bytes(), None),
+            Some((at, _)) => Decimal::from_ascii_digits(self.0.split_at(at).0.as_bytes(), Some(self.0.split_at(at + 1).1.as_bytes())),
+            None => Decimal::from_ascii_digits(self.0.as_bytes(), None),
         }
     }
 

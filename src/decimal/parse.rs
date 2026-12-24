@@ -18,8 +18,44 @@ pub enum ParseDecimalError {
 }
 
 impl Decimal {
+    /// The decimal with the digits `integer` before the decimal sign and `fraction` after it.
+    ///
+    /// Either run may be empty, and an empty run counts as zero. Leading zeros and trailing fractional zeros do not
+    /// count toward the bound.
+    ///
+    /// ```
+    /// use tempora::{Decimal, ParseDecimalError};
+    ///
+    /// assert_eq!(Decimal::from_digits("007", "50")?, Decimal::new(75, 1)?);
+    /// assert_eq!(Decimal::from_digits("", "5")?, Decimal::new(5, 1)?);
+    /// assert_eq!(
+    ///     Decimal::from_digits("12", "3e4"),
+    ///     Err(ParseDecimalError::Syntax { position: 4 })
+    /// );
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// [`ParseDecimalError::Syntax`] when a run holds anything but ASCII digits. Its position counts in `integer`, one
+    /// decimal sign and `fraction` written together. [`ParseDecimalError::OutOfRange`] when the number is outside what
+    /// a [`Decimal`] holds.
+    pub fn from_digits(integer: &str, fraction: &str) -> Result<Decimal, ParseDecimalError> {
+        let integer_digits = leading_digits(integer.as_bytes());
+        if integer_digits != integer.len() {
+            return Err(ParseDecimalError::Syntax { position: integer_digits });
+        }
+        let fraction_digits = leading_digits(fraction.as_bytes());
+        if fraction_digits != fraction.len() {
+            return Err(ParseDecimalError::Syntax {
+                position: integer.len() + 1 + fraction_digits,
+            });
+        }
+        Ok(Decimal::from_ascii_digits(integer.as_bytes(), Some(fraction.as_bytes()))?)
+    }
+
     #[inline]
-    pub(crate) fn from_digits(integer: &[u8], fraction: Option<&[u8]>) -> Result<Decimal, DecimalOutOfRange> {
+    pub(crate) fn from_ascii_digits(integer: &[u8], fraction: Option<&[u8]>) -> Result<Decimal, DecimalOutOfRange> {
         let Some(mut fraction) = fraction else {
             return integer_from_digits(integer, &[]).map(Decimal::from_integer).ok_or(DecimalOutOfRange);
         };
@@ -64,7 +100,7 @@ impl FromStr for Decimal {
             }
             [_, ..] => return Err(ParseDecimalError::Syntax { position: integer.len() }),
         };
-        Ok(Decimal::from_digits(integer, fraction)?)
+        Ok(Decimal::from_ascii_digits(integer, fraction)?)
     }
 }
 
