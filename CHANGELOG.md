@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.2.0](https://github.com/mskvarc/tempora/compare/v0.1.0...v0.2.0) - 2026-12-25
+
+### Highlights
+
+XSD durations now accept exactly what the regular expressions of XSD 1.1 accept, and they hold months up to `u64::MAX`. With default features, `tempora` depends on `itoa` alone.
+
+`Decimal::from_digits` builds a `Decimal` from the digits before and after the decimal sign.
+
+### Upgrade notes
+
+- XSD durations need a digit on each side of the full stop. `PT.5S`, `PT1.S` and `PT.S` are syntax errors now, so write `PT0.5S`. This doesn't cause a compile error, so check the texts that you read.
+- `xsd::Duration` and `xsd::YearMonthDuration` take and return their months as `u64`. They were `u32`.
+- `Digits::is_empty` is gone, because there is always a digit.
+
+### Changes
+
+#### ⚠️ Breaking changes
+
+- **xsd:** hold months up to `u64::MAX`
+- **xsd:** require a digit on each side of the full stop
+
+#### 🚀 Features
+
+- add `Decimal::from_digits`
+
+#### 📚 Documentation
+
+- **xsd:** say how `P400Y` compares with `P146097D`
+
+#### 🏗️ Build
+
+- remove the dependency on `thiserror`
+
+#### 🧪 Tests
+
+- benchmark months at `u64::MAX`
+- **xsd:** check the values read against the lexical mapping
+
 ## [0.1.0](https://github.com/mskvarc/tempora/releases/tag/v0.1.0) - 2026-12-17
 
 ### Changes
