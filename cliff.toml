@@ -65,6 +65,9 @@ skip_tags = ""
 # since --current, --latest and --unreleased stop at the newest tag of any kind.
 ignore_tags = "-(alpha|beta|rc)\\.[0-9]+$"
 sort_commits = "newest"
+# A bare `@word` in a commit message is a GitHub mention, which lists that account under the release's Contributors.
+# Wrapping it in a code span stops that. A word opening a code span, a quoted word and an email address are left alone.
+commit_preprocessors = [{ pattern = '(?m)(^|[^`\w@"])@([A-Za-z][\w-]*)', replace = '${1}`@${2}`' }]
 commit_parsers = [
     { message = "^chore\\(release\\)", skip = true },
     { message = "^[a-z]+\\(security\\)", group = "🔒 Security" },
