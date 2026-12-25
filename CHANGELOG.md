@@ -38,6 +38,10 @@ XSD durations now accept exactly what the regular expressions of XSD 1.1 accept,
 - benchmark months at `u64::MAX`
 - **xsd:** check the values read against the lexical mapping
 
+#### 🧹 Chores
+
+- update dependencies
+
 ## [0.1.0](https://github.com/mskvarc/tempora/releases/tag/v0.1.0) - 2026-12-17
 
 ### Changes
