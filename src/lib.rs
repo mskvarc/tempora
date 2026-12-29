@@ -42,10 +42,10 @@
 //!
 //! ## ISO 8601 values
 //!
-//! An [`iso::Duration`] is its components. ISO 8601 gives no unit a fixed length. A calendar month lasts 28 to 31 days,
-//! and a calendar day lasts 24 hours unless a leap second or a change of local time alters it. Values therefore keep
-//! their units, compare component by component and have no order. The canonical form only changes the spelling. Two
-//! regroupings hold everywhere in the calendar, and each is an explicit method.
+//! An [`iso::Duration`] is its components. ISO 8601 gives no unit above the second a fixed length. A calendar month
+//! lasts 28 to 31 days, and a calendar day lasts 24 hours unless a leap second or a change of local time alters it.
+//! Values therefore keep their units, compare component by component and have no order. The canonical form only changes
+//! the spelling. Two regroupings hold everywhere in the calendar, and each is an explicit method.
 //! [`with_years_as_months`](iso::Duration::with_years_as_months) counts 12 months a year, and
 //! [`with_weeks_as_days`](iso::Duration::with_weeks_as_days) counts 7 days a week.
 //!
@@ -134,6 +134,8 @@
 //!   months.
 //!
 //! Every profile takes uppercase designators only, and none reads the alternative format (`P0003-06-04T12:30:05`).
+//! [How tempora follows its standards](https://github.com/mskvarc/tempora/blob/main/docs/standards.md) shows what each
+//! profile does with unusual input, and the clause that decides it.
 //!
 //! ```
 //! use tempora::{iso, xsd};
@@ -162,8 +164,8 @@
 //!
 //! # What tempora does not do
 //!
-//! - Calendar arithmetic. Adding a duration to a date or a time needs an instant to anchor on, and belongs in a date
-//!   and time library.
+//! - Arithmetic. Durations do not add to each other. Adding one to a date or a time needs an instant to anchor on, and
+//!   belongs in a date and time library.
 //! - The extensions of ISO 8601-2, such as negative durations, weeks beside other units and a fraction on any
 //!   component.
 //! - The alternative format, time intervals and recurring time intervals.
@@ -211,6 +213,6 @@ pub use decimal::{Decimal, DecimalOutOfRange, ParseDecimalError};
 pub use sign::Sign;
 pub use unit::{TimeScale, Unit};
 
-#[cfg(doctest)]
+#[cfg(all(doctest, feature = "serde"))]
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;

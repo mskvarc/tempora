@@ -26,8 +26,9 @@ use core::{str::FromStr, time};
 
 /// An ISO 8601 duration with one exact, non-negative component per time scale unit.
 ///
-/// Weeks stand alone, and only the lowest non-zero component may carry a fraction. ISO 8601 gives no unit a fixed
-/// length, so equality and hashing compare components. `PT7.50S` equals `PT7.5S`, but `PT60M` does not equal `PT1H`.
+/// Weeks stand alone, and only the lowest non-zero component may carry a fraction. ISO 8601 gives no unit above the
+/// second a fixed length, so equality and hashing compare components. `PT7.50S` equals `PT7.5S`, but `PT60M` does not
+/// equal `PT1H`.
 ///
 /// ```
 /// use tempora::iso::Duration;

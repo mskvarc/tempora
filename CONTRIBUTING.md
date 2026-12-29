@@ -56,6 +56,7 @@ Each check below runs in CI and must pass with no warnings.
 | MSRV | `cargo +1.88.0 check --locked`, once with `--no-default-features` and once with `--all-features` |
 | `no_std` | `cargo check --target thumbv7em-none-eabihf --locked`, once with `--no-default-features` and once with `--all-features` |
 | Tests | `cargo test --all-features --locked` |
+| Examples | `cargo run --all-features --locked --example NAME` for each file in `examples/` |
 | Rustdoc | `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --locked` |
 | Licences, advisories, bans and sources | `cargo deny check` |
 | Unused dependencies | `cargo machete --with-metadata` |
@@ -68,6 +69,7 @@ The lint levels in `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.taplo.toml` an
 - A syntax error is tested with its position and the tokens it expects there.
 - Each profile is checked against regular expressions of its grammar, over generated and random text. Those of the XSD profiles come from XSD 1.1 Part 2 3.3.6.2, 3.4.26.1 and 3.4.27.1. A change to what a profile accepts changes its expressions in the same pull request.
 - Every value round-trips through its canonical text, and no text makes a parser panic.
+- The examples in the README run as documentation tests, but only with `--all-features`.
 - The order of `xsd::Duration` is checked against the instants jiff reaches from the four reference dates of XSD 1.1, and past jiff's years against the timeline of XSD 1.1.
 - The value of every accepted XSD text is checked against the lexical mapping of XSD 1.1 Part 2 E.2, and the canonical text of XSD values against its canonical mapping.
 
@@ -99,6 +101,7 @@ The changelog is generated from commit messages with `git-cliff`, and a commit t
 
 - Keep a pull request to one concern.
 - A change to an API updates every caller in the same pull request, and nothing is kept around for compatibility.
+- A change to what the crate reads, writes or compares also updates [how it follows its standards](docs/standards.md).
 
 ## Licence
 

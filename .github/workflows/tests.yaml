@@ -29,3 +29,9 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --all-features --locked
+      # `cargo test` only builds the examples. They check their results with assertions, so they have to run.
+      - name: Run the examples
+        run: |
+          for example in examples/*.rs; do
+            cargo run --all-features --locked --example "$(basename "$example" .rs)"
+          done

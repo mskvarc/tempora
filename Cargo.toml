@@ -15,6 +15,8 @@ exclude = [".github"]
 
 [package.metadata.docs.rs]
 all-features = true
+# Shows the lines of `examples/` that use an item below its documentation.
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
 
 [dependencies]
 itoa = "1.0.19"
@@ -25,11 +27,17 @@ criterion = { version = "0.8.2", default-features = false, features = ["cargo_be
 jiff = { version = "1.1.1", default-features = false }
 pretty_assertions = "1.4.1"
 regex = "1.13.2"
-serde = "1.0.230"
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 
 [features]
 serde = ["dep:serde"]
+
+[[example]]
+name = "read_json"
+required-features = ["serde"]
+# In a crate with dev-dependencies, one example has to ask for this, and then rustdoc shows all of them.
+doc-scrape-examples = true
 
 [[bench]]
 name = "parse"

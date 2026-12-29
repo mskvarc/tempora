@@ -1,8 +1,8 @@
 //! Lengths under UTC without leap seconds, where a minute is 60 seconds, an hour 3,600, a day 86,400 and a week
 //! 604,800.
 //!
-//! ISO 8601 gives no unit a fixed length, so a length needs assumptions. POSIX time and XSD 1.1 count seconds this way.
-//! Months and years have no length here.
+//! ISO 8601 gives no unit above the second a fixed length, so a length needs assumptions. POSIX time and XSD 1.1 count
+//! seconds this way. Months and years have no length here.
 
 use crate::{
     decimal::Decimal,
