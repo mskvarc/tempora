@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.1](https://github.com/mskvarc/tempora/compare/v0.2.0...v0.2.1) - 2026-12-29
+
+### Changes
+
+#### 🐛 Bug Fixes
+
+- ignore a precision when writing a duration
+
+#### 📚 Documentation
+
+- rewrite the readme and add a standards page and examples
+
+#### 📦 Dependencies
+
+- bump rust-toolchain to 1.101.0
+
+#### 🧹 Chores
+
+- update dependencies
+
 ## [0.2.0](https://github.com/mskvarc/tempora/compare/v0.1.0...v0.2.0) - 2026-12-25
 
 ### Highlights
