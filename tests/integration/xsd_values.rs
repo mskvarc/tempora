@@ -336,6 +336,13 @@ fn canonical_forms_pad_as_text_does() {
 }
 
 #[test]
+fn a_precision_does_not_cut_a_canonical_form() {
+    assert_eq!(format!("{:.5}", duration("-P1DT2H")), "-P1DT2H");
+    assert_eq!(format!("{:.4}", "PT90M".parse::<DayTimeDuration>().unwrap()), "PT1H30M");
+    assert_eq!(format!("[{:>7.3}]", "P14M".parse::<YearMonthDuration>().unwrap()), "[  P1Y2M]");
+}
+
+#[test]
 fn core_durations_convert_to_and_from_day_time_durations() {
     let day_time = |text: &str| text.parse::<DayTimeDuration>().unwrap();
     assert_eq!(DayTimeDuration::from(time::Duration::from_millis(129_600_500)).to_string(), "P1DT12H0.5S");

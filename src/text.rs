@@ -1,5 +1,8 @@
 use crate::unit::Unit;
-use core::{fmt, str};
+use core::{
+    fmt::{self, Alignment, Write as _},
+    str,
+};
 
 const BLOCK: usize = 16;
 
@@ -89,6 +92,25 @@ impl<const N: usize> Text<N> {
     }
 
     pub(crate) fn write_to(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.pad(self.as_str()?)
+        // `Formatter::pad` would also cut the text to a precision, and `PT1H30M` cut to `PT1H` is another duration.
+        let text = self.as_str()?;
+        let Some(width) = f.width() else {
+            return f.write_str(text);
+        };
+        let padding = width.saturating_sub(text.len());
+        let before = match f.align() {
+            None | Some(Alignment::Left) => 0,
+            Some(Alignment::Center) => padding / 2,
+            Some(Alignment::Right) => padding,
+        };
+        let fill = f.fill();
+        for _ in 0..before {
+            f.write_char(fill)?;
+        }
+        f.write_str(text)?;
+        for _ in before..padding {
+            f.write_char(fill)?;
+        }
+        Ok(())
     }
 }

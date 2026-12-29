@@ -309,8 +309,18 @@ fn canonical_form_pads_as_text_does() {
     assert_eq!(format!("[{duration:>9}]"), "[  PT1H30M]");
     assert_eq!(format!("[{duration:-<9}]"), "[PT1H30M--]");
     assert_eq!(format!("[{duration:^9}]"), "[ PT1H30M ]");
-    assert_eq!(format!("{duration:.4}"), "PT1H");
+    assert_eq!(format!("[{duration:9}]"), "[PT1H30M  ]");
+    assert_eq!(format!("[{duration:é^10}]"), "[éPT1H30Méé]");
+    assert_eq!(format!("[{duration:+010}]"), "[PT1H30M   ]");
     assert_eq!(format!("[{duration:3}]"), "[PT1H30M]");
+}
+
+#[test]
+fn a_precision_does_not_cut_the_canonical_form() {
+    let duration = duration("PT1H30M");
+    assert_eq!(format!("{duration:.4}"), "PT1H30M");
+    assert_eq!(format!("{duration:.0}"), "PT1H30M");
+    assert_eq!(format!("[{duration:>9.4}]"), "[  PT1H30M]");
 }
 
 #[test]
